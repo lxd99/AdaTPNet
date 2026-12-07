@@ -1,0 +1,24 @@
+tgbl-wiki:
+  train_ratio: 10
+  val_test_ratio: 10
+  neg_edge_num: 999
+
+tgbl-review:
+  train_ratio: 10
+  val_test_ratio: 10
+  neg_edge_num: 100
+
+tgbl-coin:
+  train_ratio: 10
+  val_test_ratio: 10
+  neg_edge_num: 20
+
+tgbl-comment:
+  train_ratio: 10
+  val_test_ratio: 10
+  neg_edge_num: 20
+
+tgbl-flight:
+  train_ratio: 10
+  val_test_ratio: 10
+  neg_edge_num: 20
