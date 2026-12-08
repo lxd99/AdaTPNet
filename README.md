@@ -41,24 +41,6 @@ snapshot_download(
 )
 ```
 
-## Repository Structure
-
-| Path | Description |
-| --- | --- |
-| `baselines/TPNet/` | TPNet backbone training, evaluation, memory head, and paired runtime measurement |
-| `data_utils/get_TPNet_dataset.py` | Extraction of float32 memory-mapped memory and embedding logits |
-| `data_utils/get_dataset.py` | Memory-mapped logit loaders and memory-logit tag support |
-| `data_utils/get_performance_threshold.py` | Reference metrics (`R_m`, `R_e`, `R_mix`) and `\lambda=0` selectors |
-| `shared_models/supvd_sNet.py` | Set-aware neural selector (`\pi_1`, `\pi_2`) |
-| `train_sNet.py`, `eval_sNet.py` | Stage 2 selector training (relaxed ranking loss, dynamic `\lambda`, soft-constraint selection) and evaluation |
-| `shared_utils/EarlyStopping.py` | Threshold rule and `SoftConstraintSelector` |
-| `scripts/soft_constraint_selection.py` | Offline evaluation of checkpoint-selection rules on per-epoch snapshots |
-| `scripts/oracle_refinement.py` | Oracle refinement analysis (Section IV, Fig. 2(b)) |
-| `rule_based_selector/` | Fixed-threshold rule-based selector comparison (Fig. 4) |
-| `result_summary/` | Scripts for generating figures and summary tables |
-| `baselines/{DyGLib,TNCN,CTAN,HyperEvent,Heuristics}/` | Baseline implementations and unified test-split runtime scripts |
-| `recipes/` | Shell scripts reproducing all reported experiments and runtime measurements |
-| `recipes/runtime/README.md` | Full test-split runtime measurement protocol and batch-size sweep details |
 
 ## Reproducing the Results
 
