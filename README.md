@@ -1,4 +1,4 @@
-# AdaTPNet: Temporal Walk Matrix Projection with Adaptive Inference for Efficient Temporal Link Prediction
+# AdaTPNet: Adaptive Temporal Walk Matrix Projection for Efficient Link Prediction
 
 Official implementation of **AdaTPNet**, extending **TPNet** (NeurIPS 2024) with adaptive inference on large candidate sets for temporal link prediction.
 
