@@ -17,16 +17,14 @@ Run all commands from the repository root. TGB datasets are downloaded automatic
 
 ## Precomputed Memory and Embedding Logits
 
-To reproduce Stage 2 selector training, ablation, checkpoint-selection, memory-head, oracle, and sensitivity experiments without re-running Stage 1 backbone training and logit extraction, download the precomputed float32 logits from Hugging Face (link will be updated upon dataset release) and place the `dataset/` folder at the repository root:
+To reproduce Stage 2 selector training, ablation, checkpoint-selection, memory-head, oracle, and sensitivity experiments without re-running Stage 1 backbone training and logit extraction, download the precomputed float32 logits from the [`v1.0-logits` GitHub Release](https://github.com/lxd99/AdaTPNet/releases/tag/v1.0-logits) (25.3 GB across all four datasets and three seeds) using the provided script:
 
-```python
-from huggingface_hub import snapshot_download
+```bash
+# Download and unpack all four datasets into dataset/ (~25.3 GB)
+bash scripts/download_logits.sh
 
-snapshot_download(
-    repo_id="<HF_REPO_ID>",
-    repo_type="dataset",
-    local_dir=".",
-)
+# Or download a single dataset (tgbl-wiki / tgbl-coin / tgbl-comment / tgbl-flight)
+bash scripts/download_logits.sh tgbl-wiki
 ```
 
 ## Reproducing the Results
