@@ -38,7 +38,7 @@ for i, (label, key, color, hatch) in enumerate(series):
     if key == "mrr_oracle":
         for bar, dataset in zip(bars, datasets):
             ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.7,
-                    f"{mean(dataset, 'refined_fraction'):.1f}%", ha="center", va="bottom", fontsize=9)
+                    f"{mean(dataset, 'refined_fraction'):.2f}%", ha="center", va="bottom", fontsize=9)
 ax.set_xticks(x)
 ax.set_xticklabels(datasets, fontsize=9.5)
 ax.set_xlabel("Dataset", fontsize=10)

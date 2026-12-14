@@ -1,10 +1,9 @@
 """Oracle analysis of how many candidates need the embedding refinement.
 
 For each query, the oracle knows which candidate is positive and refines the fewest candidates such that the
-positive link is ranked no worse than when every candidate is refined (full TPNet). Given whether the positive
-link is refined, refining a negative candidate helps only if its memory score ties or beats the positive score
-while its embedding score does not, so the minimal selection is exact and costs O(n) per query. Ties are counted
-against the positive link, as in Section V.
+positive link is ranked no worse than when every candidate is refined (full TPNet). Ties count against the
+positive link, as in Section V. We minimize the number of refinements, not the rank; at equal cost we keep
+the positive memory score. Computing the two conditional optima takes O(n) time per query.
 
 Usage: python -m scripts.oracle_refinement --output results/oracle/oracle_refinement.json
 """
@@ -18,9 +17,33 @@ import numpy as np
 MEMORY_TAG = {"tgbl-wiki": "_iclr", "tgbl-coin": "", "tgbl-comment": "", "tgbl-flight": ""}
 
 
+def minimum_refinements(memory, embedding):
+    """Return the minimum cost and resulting rank per row (positive in column 0)."""
+    pos_m, pos_e = memory[:, :1], embedding[:, :1]
+    neg_m, neg_e = memory[:, 1:], embedding[:, 1:]
+    target = 1 + (neg_e >= pos_e).sum(axis=1)
+
+    # For a fixed positive score, each helpful switch improves rank by exactly one.
+    # Stop at the target even if further improvements are possible.
+    memory_rank = 1 + (neg_m >= pos_m).sum(axis=1)
+    need_keep = np.maximum(memory_rank - target, 0)
+    available = ((neg_m >= pos_m) & (neg_e < pos_m)).sum(axis=1)
+
+    # With the positive refined, full TPNet always supplies a feasible solution.
+    rank_after_positive = 1 + (neg_m >= pos_e).sum(axis=1)
+    need_switch = np.maximum(rank_after_positive - target, 0)
+    switch_cost = 1 + need_switch
+    keep = (need_keep <= available) & (need_keep <= switch_cost)
+    cost = np.where(keep, need_keep, switch_cost)
+    rank = np.where(keep, memory_rank - need_keep, rank_after_positive - need_switch)
+    return cost, rank, memory_rank, target
+
+
 def analyze(memory_path, embedding_path, chunk=20000):
     M = np.load(memory_path, mmap_mode="r")
     E = np.load(embedding_path, mmap_mode="r")
+    if M.shape != E.shape or M.ndim != 2 or not M.size:
+        raise ValueError(f"Expected matching nonempty query matrices, got {M.shape} and {E.shape}")
     num_queries, num_candidates = M.shape
     refined, no_refine = 0, 0
     rr = {"memory": 0.0, "tpnet": 0.0, "oracle": 0.0}
@@ -28,21 +51,14 @@ def analyze(memory_path, embedding_path, chunk=20000):
     for start in range(0, num_queries, chunk):
         m = np.asarray(M[start:start + chunk], dtype=np.float32)
         e = np.asarray(E[start:start + chunk], dtype=np.float32)
-        pos_m, pos_e, neg_m, neg_e = m[:, :1], e[:, :1], m[:, 1:], e[:, 1:]
-        beaten_tpnet = (neg_e >= pos_e).sum(1)
-        beaten_memory = (neg_m >= pos_m).sum(1)
-        beaten_keep = ((neg_m >= pos_m) & (neg_e >= pos_m)).sum(1)
-        refine_keep = ((neg_m >= pos_m) & (neg_e < pos_m)).sum(1)
-        beaten_refine = ((neg_m >= pos_e) & (neg_e >= pos_e)).sum(1)
-        refine_refine = 1 + ((neg_m >= pos_e) & (neg_e < pos_e)).sum(1)
-        keep = (beaten_keep <= beaten_tpnet) & (refine_keep <= refine_refine)
-        refine = np.where(keep, refine_keep, refine_refine)
-        beaten_oracle = np.where(keep, beaten_keep, beaten_refine)
+        if not (np.isfinite(m).all() and np.isfinite(e).all()):
+            raise ValueError(f"Non-finite logits in chunk starting at query {start}")
+        refine, rank, memory_rank, target = minimum_refinements(m, e)
         refined += int(refine.sum())
         no_refine += int((refine == 0).sum())
-        rr["memory"] += float((1.0 / (1 + beaten_memory)).sum())
-        rr["tpnet"] += float((1.0 / (1 + beaten_tpnet)).sum())
-        rr["oracle"] += float((1.0 / (1 + beaten_oracle)).sum())
+        rr["memory"] += float((1.0 / memory_rank).sum())
+        rr["tpnet"] += float((1.0 / target).sum())
+        rr["oracle"] += float((1.0 / rank).sum())
         per_query.append(refine / num_candidates)
     per_query = np.concatenate(per_query)
     return {
