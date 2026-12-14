@@ -7,15 +7,15 @@ from pathlib import Path
 import torch
 
 from data_utils.get_dataset import get_dataloader, get_eval_batch_size, get_performance_threshold
-from shared_models.supvd_sNet import supvd_sNet
+from shared_models.adatpnet_selector import AdaTPNetSelector
 from shared_utils.EarlyStopping import EarlyStopping
 from shared_utils.metrics import WandbLinkLogger
 from shared_utils.utils import convert_to_gpu, get_logger, get_parameter_sizes, set_random_seed, set_thread
 from tgb.linkproppred.evaluate import Evaluator
-from train_sNet import (
+from train_AdaTPNet import (
     evaluate_on_large_dataset,
     evaluate_on_small_dataset,
-    get_sNet_link_prediction_args,
+    get_AdaTPNet_link_prediction_args,
 )
 
 os.environ["WANDB__SERVICE_WAIT"] = "300"
@@ -29,7 +29,7 @@ os.environ["WANDB_DATA_DIR"] = f"{project_path}/wandb"
 
 if __name__ == "__main__":
     warnings.filterwarnings("ignore")
-    args = get_sNet_link_prediction_args(is_evaluation=True)
+    args = get_AdaTPNet_link_prediction_args(is_evaluation=True)
     logger = get_logger(
         prefix=f"[eval]_{args.source_name}_{args.prefix}",
         dataset_name=args.dataset_name,
@@ -79,7 +79,7 @@ if __name__ == "__main__":
             memory_tag=args.memory_tag,
         )
 
-        model = supvd_sNet(
+        model = AdaTPNetSelector(
             hidden_dim=args.selector_hidden_dim,
             num_layer=args.selector_num_layer,
             not_set_embedding=args.not_set_embedding,

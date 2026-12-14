@@ -11,7 +11,7 @@ from data_utils.get_dataset import NumpyMemmapDataLoader, OnlineDualLogitWriter
 
 
 def main() -> None:
-    with tempfile.TemporaryDirectory(prefix="snet_logits_smoke_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="adatpnet_logits_smoke_") as tmp:
         root = Path(tmp)
         writer = OnlineDualLogitWriter(
             max_sample_num=3,

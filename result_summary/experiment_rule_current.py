@@ -15,10 +15,10 @@ import numpy as np
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 DATASETS = {
-    "tgbl-wiki": {"memory_tag": "iclr", "result": "soft3_std_link_TPNet-iclr_tgbl-wiki_supvd_sNet_seed{seed}.json"},
-    "tgbl-coin": {"memory_tag": None, "result": "soft3_merged_thr_link_TPNet_tgbl-coin_supvd_sNet_seed{seed}.json"},
-    "tgbl-comment": {"memory_tag": None, "result": "soft3_merged_thr_link_TPNet_tgbl-comment_supvd_sNet_seed{seed}.json"},
-    "tgbl-flight": {"memory_tag": None, "result": "soft3_std_link_TPNet_tgbl-flight_supvd_sNet_seed{seed}.json"},
+    "tgbl-wiki": {"memory_tag": "iclr", "result": "soft3_std_link_TPNet-iclr_tgbl-wiki_AdaTPNetSelector_seed{seed}.json"},
+    "tgbl-coin": {"memory_tag": None, "result": "soft3_merged_thr_link_TPNet_tgbl-coin_AdaTPNetSelector_seed{seed}.json"},
+    "tgbl-comment": {"memory_tag": None, "result": "soft3_merged_thr_link_TPNet_tgbl-comment_AdaTPNetSelector_seed{seed}.json"},
+    "tgbl-flight": {"memory_tag": None, "result": "soft3_std_link_TPNet_tgbl-flight_AdaTPNetSelector_seed{seed}.json"},
 }
 FRACTIONS = np.linspace(0.0, 1.0, 21)
 BATCH = 200

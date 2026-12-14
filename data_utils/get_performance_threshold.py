@@ -67,7 +67,7 @@ def load_performance_threshold(model_name, dataset_name, gpu, memory_tag=None):
     evaluator = Evaluator(name=dataset_name)
 
     # Use extracted dual-logit features from the corresponding ckpt seed directly.
-    # Keep training/eval batch size aligned with current sNet setup (last_train=True).
+    # Keep training/eval batch size aligned with current AdaTPNet setup (last_train=True).
     train_batch_size = 200
     val_batch_size = 200
 
@@ -105,7 +105,7 @@ def load_performance_threshold(model_name, dataset_name, gpu, memory_tag=None):
 
 
 def _zero_lam_path(model_name, dataset_name, seed):
-    return f"./saved_models/zero_lam_link_{model_name}_{dataset_name}_supvd_sNet_seed{seed}.pkl"
+    return f"./saved_models/zero_lam_link_{model_name}_{dataset_name}_AdaTPNetSelector_seed{seed}.pkl"
 
 
 @torch.no_grad()
@@ -140,7 +140,7 @@ def load_merged_performance(model_name, dataset_name, gpu, memory_tag=None):
     The zero-lambda checkpoints are trained from the stored dual logits when absent.
     """
     from data_utils.get_dataset import get_dataloader, logit_source_name
-    from shared_models.supvd_sNet import supvd_sNet
+    from shared_models.adatpnet_selector import AdaTPNetSelector
 
     source_name = logit_source_name(model_name, memory_tag)
     save_path = f"config/{source_name}_performance_threshold.json"
@@ -163,7 +163,7 @@ def load_merged_performance(model_name, dataset_name, gpu, memory_tag=None):
     if not all(os.path.exists(_zero_lam_path(source_name, dataset_name, seed)) for seed in range(3)):
         cmd = [
             sys.executable,
-            "train_sNet.py",
+            "train_AdaTPNet.py",
             "--prefix",
             "zero_lam",
             "--dataset_name",
@@ -189,7 +189,7 @@ def load_merged_performance(model_name, dataset_name, gpu, memory_tag=None):
     for seed in range(3):
         save_object = torch.load(_zero_lam_path(source_name, dataset_name, seed), map_location="cpu")
         saved_args = save_object["args"]
-        model = supvd_sNet(
+        model = AdaTPNetSelector(
             hidden_dim=saved_args["selector_hidden_dim"],
             num_layer=saved_args["selector_num_layer"],
             not_set_embedding=saved_args.get("not_set_embedding", False),

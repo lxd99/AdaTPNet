@@ -1,4 +1,4 @@
-"""Compare checkpoint selection rules on per-epoch selectors saved by train_sNet.py --save_epoch_dir.
+"""Compare checkpoint selection rules on per-epoch selectors saved by train_AdaTPNet.py --save_epoch_dir.
 
 Candidates are every saved epoch plus the zero-lambda selector. Rules:
   threshold  max small-val memory ratio s.t. small-val MRR >= alpha, else the zero-lambda selector
@@ -19,7 +19,7 @@ from data_utils.get_performance_threshold import (
     load_merged_performance,
     load_performance_threshold,
 )
-from shared_models.supvd_sNet import supvd_sNet
+from shared_models.adatpnet_selector import AdaTPNetSelector
 
 
 def threshold_pick(candidates, alpha):
@@ -39,7 +39,7 @@ def soft_pick(candidates, alpha, scale, mu):
 def load_selector(path, device):
     save_object = torch.load(path, map_location="cpu")
     saved_args = save_object["args"]
-    model = supvd_sNet(
+    model = AdaTPNetSelector(
         hidden_dim=saved_args["selector_hidden_dim"],
         num_layer=saved_args["selector_num_layer"],
         not_set_embedding=saved_args.get("not_set_embedding", False),

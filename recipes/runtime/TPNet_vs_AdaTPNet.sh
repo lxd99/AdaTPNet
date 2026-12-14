@@ -12,17 +12,17 @@ wait_for_load() {
 }
 
 measure() {
-    local ds="$1" gpu="$2" snet="$3"; shift 3
+    local ds="$1" gpu="$2" selector="$3"; shift 3
     for SEED in 0 1 2; do
         wait_for_load
-        python baselines/TPNet/measure_runtime_TPNet_sNet.py --tag tpnet_full --full_embedding --dataset_name "$ds" --gpu "$gpu" $COMMON --run_ids "$SEED" > "runs/runtime_tpnet_full_${ds}_seed${SEED}.out" 2>&1
+        python baselines/TPNet/measure_runtime_AdaTPNet.py --tag tpnet_full --full_embedding --dataset_name "$ds" --gpu "$gpu" $COMMON --run_ids "$SEED" > "runs/runtime_tpnet_full_${ds}_seed${SEED}.out" 2>&1
         wait_for_load
-        python baselines/TPNet/measure_runtime_TPNet_sNet.py --tag adatpnet_soft3 --dataset_name "$ds" --gpu "$gpu" $COMMON --snet_ckpt "$snet" "$@" --run_ids "$SEED" > "runs/runtime_adatpnet_soft3_${ds}_seed${SEED}.out" 2>&1
+        python baselines/TPNet/measure_runtime_AdaTPNet.py --tag adatpnet_soft3 --dataset_name "$ds" --gpu "$gpu" $COMMON --selector_ckpt "$selector" "$@" --run_ids "$SEED" > "runs/runtime_adatpnet_soft3_${ds}_seed${SEED}.out" 2>&1
     done
 }
 
-measure tgbl-wiki 0 "./saved_models/soft3_std_link_TPNet-iclr_tgbl-wiki_supvd_sNet_seed{seed}.pkl" --memory_head_prefix iclr &
-measure tgbl-coin 1 "./saved_models/soft3_merged_thr_link_TPNet_tgbl-coin_supvd_sNet_seed{seed}.pkl" &
-measure tgbl-comment 5 "./saved_models/soft3_merged_thr_link_TPNet_tgbl-comment_supvd_sNet_seed{seed}.pkl" &
-measure tgbl-flight 2 "./saved_models/soft3_std_link_TPNet_tgbl-flight_supvd_sNet_seed{seed}.pkl" &
+measure tgbl-wiki 0 "./saved_models/soft3_std_link_TPNet-iclr_tgbl-wiki_AdaTPNetSelector_seed{seed}.pkl" --memory_head_prefix iclr &
+measure tgbl-coin 1 "./saved_models/soft3_merged_thr_link_TPNet_tgbl-coin_AdaTPNetSelector_seed{seed}.pkl" &
+measure tgbl-comment 5 "./saved_models/soft3_merged_thr_link_TPNet_tgbl-comment_AdaTPNetSelector_seed{seed}.pkl" &
+measure tgbl-flight 2 "./saved_models/soft3_std_link_TPNet_tgbl-flight_AdaTPNetSelector_seed{seed}.pkl" &
 wait

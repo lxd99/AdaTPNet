@@ -19,7 +19,7 @@ import torch
 import torch.nn as nn
 from tqdm import tqdm
 
-from evaluate_TPNet_sNet import evaluate_model_link_prediction_snet
+from evaluate_AdaTPNet import evaluate_model_link_prediction_adatpnet
 from models.TPNet import RandomProjectionModule, TPNet
 from models.modules import MemoryFeaturePredictor
 from utils.DataLoader import get_idx_data_loader, get_link_prediction_data
@@ -27,7 +27,7 @@ from utils.graph_sampler import get_neighbor_sampler
 from utils.load_configs import get_link_prediction_args
 
 sys.path.append(str(Path(__file__).resolve().parent.parent.parent))
-from shared_models.supvd_sNet import supvd_sNet
+from shared_models.adatpnet_selector import AdaTPNetSelector
 from shared_utils.EarlyStopping import EarlyStopping
 from shared_utils.utils import get_logger, set_random_seed, set_thread
 from tgb.linkproppred.evaluate import Evaluator
@@ -64,7 +64,7 @@ if __name__ == "__main__":
     extra_parser.add_argument("--full_embedding", action="store_true")
     extra_parser.add_argument("--memory_head_prefix", type=str, default=None)
     extra_parser.add_argument(
-        "--snet_ckpt",
+        "--selector_ckpt",
         type=str,
         default=None,
         help="selector checkpoint path with {seed} placeholder",
@@ -74,8 +74,8 @@ if __name__ == "__main__":
     extra_args, remaining = extra_parser.parse_known_args()
     sys.argv = [sys.argv[0]] + remaining
     args = get_link_prediction_args(is_evaluation=True)
-    if not extra_args.full_embedding and extra_args.snet_ckpt is None:
-        raise ValueError("--snet_ckpt is required unless --full_embedding is set")
+    if not extra_args.full_embedding and extra_args.selector_ckpt is None:
+        raise ValueError("--selector_ckpt is required unless --full_embedding is set")
 
     ckpt_prefix = args.load_prefix or args.prefix
     memory_head_prefix = extra_args.memory_head_prefix or ckpt_prefix
@@ -167,25 +167,25 @@ if __name__ == "__main__":
             memory_head.load_state_dict(
                 {k[2:]: v for k, v in state_dict.items() if k.startswith("1.")}, strict=True
             )
-            snet_ckpt = torch.load(extra_args.snet_ckpt.format(seed=run), map_location=args.device)
-            snet_args = snet_ckpt.get("args", {})
-            selector = supvd_sNet(
-                hidden_dim=int(snet_args.get("selector_hidden_dim", 128)),
-                num_layer=int(snet_args.get("selector_num_layer", 4)),
-                not_set_embedding=bool(snet_args.get("not_set_embedding", False)),
+            selector_ckpt = torch.load(extra_args.selector_ckpt.format(seed=run), map_location=args.device)
+            selector_args = selector_ckpt.get("args", {})
+            selector = AdaTPNetSelector(
+                hidden_dim=int(selector_args.get("selector_hidden_dim", 128)),
+                num_layer=int(selector_args.get("selector_num_layer", 4)),
+                not_set_embedding=bool(selector_args.get("not_set_embedding", False)),
             ).to(args.device)
-            selector.load_state_dict(snet_ckpt["model"], strict=True)
+            selector.load_state_dict(selector_ckpt["model"], strict=True)
 
         with torch.no_grad():
             replay_positive_edges(random_projections, val_data, eval_batch_size)
 
         torch.cuda.synchronize(device=args.device)
         start = time.time()
-        _, test_metrics = evaluate_model_link_prediction_snet(
+        _, test_metrics = evaluate_model_link_prediction_adatpnet(
             dataset_name=args.dataset_name,
             model=model,
             memory_head=memory_head,
-            snet=selector,
+            selector=selector,
             dtype="test",
             eval_metric_name=eval_metric_name,
             neighbor_sampler=full_neighbor_sampler,

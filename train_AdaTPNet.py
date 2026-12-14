@@ -19,7 +19,7 @@ from data_utils.get_dataset import (
     get_performance_threshold,
     logit_source_name,
 )
-from shared_models.supvd_sNet import supvd_sNet
+from shared_models.adatpnet_selector import AdaTPNetSelector
 from data_utils.get_performance_threshold import load_merged_performance, load_performance_threshold
 from shared_utils.EarlyStopping import EarlyStopping, SoftConstraintSelector
 from shared_utils.metrics import WandbLinkLogger
@@ -196,7 +196,7 @@ def get_metric(logits, metric_name, evaluator):
 
 @torch.no_grad()
 def evaluate_on_large_dataset(
-    model: supvd_sNet,
+    model: AdaTPNetSelector,
     args: argparse.Namespace,
     logger: logging.Logger,
     evaluator,
@@ -247,8 +247,8 @@ def evaluate_on_large_dataset(
     )
 
 
-def get_sNet_link_prediction_args(is_evaluation: bool = False):
-    parser = argparse.ArgumentParser("Interface for sNet link prediction")
+def get_AdaTPNet_link_prediction_args(is_evaluation: bool = False):
+    parser = argparse.ArgumentParser("Interface for AdaTPNet link prediction")
     parser.add_argument("--prefix", type=str, default="test")
     parser.add_argument(
         "--dataset_name",
@@ -266,8 +266,8 @@ def get_sNet_link_prediction_args(is_evaluation: bool = False):
     parser.add_argument(
         "--model_name",
         type=str,
-        default="supvd_sNet",
-        choices=["bandit_sNet", "rule_sNet", "supvd_sNet"],
+        default="AdaTPNetSelector",
+        choices=["RuleSelector", "AdaTPNetSelector"],
     )
     parser.add_argument("--gpu", type=int, default=0)
     parser.add_argument("--learning_rate", type=float, default=0.0001)
@@ -340,7 +340,7 @@ def get_sNet_link_prediction_args(is_evaluation: bool = False):
     parser.add_argument(
         "--not_set_embedding",
         action="store_true",
-        help="disable the set embedding for sNet",
+        help="disable the set embedding for AdaTPNet",
     )
     parser.add_argument(
         "--save_epoch_dir",
@@ -359,7 +359,7 @@ def get_sNet_link_prediction_args(is_evaluation: bool = False):
 
 if __name__ == "__main__":
     warnings.filterwarnings("ignore")
-    args = get_sNet_link_prediction_args(is_evaluation=False)
+    args = get_AdaTPNet_link_prediction_args(is_evaluation=False)
     logger = get_logger(
         prefix=f"{args.source_name}_{args.prefix}",
         dataset_name=args.dataset_name,
@@ -430,7 +430,7 @@ if __name__ == "__main__":
             memory_tag=args.memory_tag,
         )
 
-        model = supvd_sNet(
+        model = AdaTPNetSelector(
             hidden_dim=args.selector_hidden_dim,
             num_layer=args.selector_num_layer,
             not_set_embedding=args.not_set_embedding,

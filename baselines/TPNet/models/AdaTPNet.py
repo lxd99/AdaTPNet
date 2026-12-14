@@ -1,15 +1,15 @@
 import numpy as np
 import torch.nn as nn
 from models.TPNet import TPNet
-from shared_models.supvd_sNet import supvd_sNet
+from shared_models.adatpnet_selector import AdaTPNetSelector
 import torch
 
 
-class TPNet_sNet(nn.Module):
-    def __init__(self, link_predictor:TPNet, sNet:supvd_sNet):
+class AdaTPNet(nn.Module):
+    def __init__(self, link_predictor:TPNet, selector:AdaTPNetSelector):
         super().__init__()
         self.link_predictor = link_predictor
-        self.sNet = sNet
+        self.selector = AdaTPNet
     
     def forward(
         self,
@@ -23,7 +23,7 @@ class TPNet_sNet(nn.Module):
            dst_node_ids=dst_node_ids.reshape(-1)
        ).reshape(*src_node_ids.shape,-1)
        # [B,L], [B,L]
-       need_embedding_mask, memory_logts = self.sNet.compute_logits_online(
+       need_embedding_mask, memory_logts = self.selector.compute_logits_online(
            edge_features=edge_features
        )
        if torch.sum(need_embedding_mask) > 0:

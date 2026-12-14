@@ -1,6 +1,6 @@
 """Test-split inference time of the DyGLib baselines (TGAT, DyRep, TGN, GraphMixer, DyGFormer).
 
-The protocol follows baselines/TPNet/measure_runtime_TPNet_sNet.py. The timed region is the standard
+The protocol follows baselines/TPNet/measure_runtime_AdaTPNet.py. The timed region is the standard
 test-split evaluation against the TGB negatives, with the same evaluation batch sizes as TPNet. The
 parameters are randomly initialized, because the inference cost of these models does not depend on the
 parameter values. Memory-based models first replay the positive validation edges without timing, so

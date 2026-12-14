@@ -16,18 +16,18 @@ from utils.graph_sampler import NegativeEdgeSampler, NeighborSampler, get_neighb
 from utils.load_configs import get_link_prediction_args
 
 sys.path.append(str(Path(__file__).resolve().parent.parent.parent))
-from shared_models.supvd_sNet import supvd_sNet
+from shared_models.adatpnet_selector import AdaTPNetSelector
 from shared_utils.EarlyStopping import EarlyStopping
 from shared_utils.metrics import WandbLinkLogger
 from shared_utils.utils import get_logger, get_parameter_sizes, set_random_seed, set_thread
 from tgb.linkproppred.evaluate import Evaluator
 
 
-def evaluate_model_link_prediction_snet(
+def evaluate_model_link_prediction_adatpnet(
     dataset_name: str,
     model: TPNet,
     memory_head: nn.Module,
-    snet: supvd_sNet,
+    selector: AdaTPNetSelector,
     dtype: str,
     eval_metric_name: str,
     neighbor_sampler: NeighborSampler,
@@ -40,7 +40,7 @@ def evaluate_model_link_prediction_snet(
     model.set_neighbor_sampler(neighbor_sampler)
     model.eval()
     memory_head.eval()
-    snet.eval()
+    selector.eval()
 
     with torch.no_grad():
         evaluate_losses, evaluate_metrics = [], []
@@ -105,8 +105,8 @@ def evaluate_model_link_prediction_snet(
                 dim=1,
             )
 
-            # 2) sNet decides which edges should use embedding branch.
-            need_embedding_mask, merged_logits = snet.compute_logits_online(
+            # 2) AdaTPNet decides which edges should use embedding branch.
+            need_embedding_mask, merged_logits = selector.compute_logits_online(
                 memory_logits=memory_logits
             )
 
@@ -191,10 +191,10 @@ if __name__ == "__main__":
 
     args = get_link_prediction_args(is_evaluation=True)
     if not args.use_random_projection:
-        raise ValueError("TPNet sNet evaluation requires --use_random_projection")
+        raise ValueError("TPNet AdaTPNet evaluation requires --use_random_projection")
 
     ckpt_prefix = args.prefix
-    eval_prefix = f"[eval_sNet_online]_{ckpt_prefix}"
+    eval_prefix = f"[eval_AdaTPNet_online]_{ckpt_prefix}"
     os.environ.setdefault("WANDB_MODE", "disabled")
 
     logger = get_logger(
@@ -314,33 +314,33 @@ if __name__ == "__main__":
             )
         memory_head.load_state_dict(head_state_dict, strict=True)
 
-        # Load sNet checkpoint.
-        snet_ckpt_path = (
-            f"./saved_models/{ckpt_prefix}_link_TPNet_{args.dataset_name}_supvd_sNet_seed{args.seed}.pkl"
+        # Load AdaTPNet checkpoint.
+        selector_ckpt_path = (
+            f"./saved_models/{ckpt_prefix}_link_TPNet_{args.dataset_name}_AdaTPNetSelector_seed{args.seed}.pkl"
         )
-        if not os.path.exists(snet_ckpt_path):
-            raise FileNotFoundError(f"Missing sNet checkpoint: {snet_ckpt_path}")
-        snet_ckpt = torch.load(snet_ckpt_path, map_location=args.device)
-        snet_args = snet_ckpt.get("args", {})
-        snet = supvd_sNet(
-            hidden_dim=int(snet_args.get("selector_hidden_dim", 128)),
-            num_layer=int(snet_args.get("selector_num_layer", 4)),
-            not_set_embedding=bool(snet_args.get("not_set_embedding", False)),
+        if not os.path.exists(selector_ckpt_path):
+            raise FileNotFoundError(f"Missing AdaTPNet checkpoint: {selector_ckpt_path}")
+        selector_ckpt = torch.load(selector_ckpt_path, map_location=args.device)
+        selector_args = selector_ckpt.get("args", {})
+        selector = AdaTPNetSelector(
+            hidden_dim=int(selector_args.get("selector_hidden_dim", 128)),
+            num_layer=int(selector_args.get("selector_num_layer", 4)),
+            not_set_embedding=bool(selector_args.get("not_set_embedding", False)),
         ).to(args.device)
-        snet.load_state_dict(snet_ckpt["model"], strict=True)
+        selector.load_state_dict(selector_ckpt["model"], strict=True)
 
         loss_func = nn.BCEWithLogitsLoss()
         wandb_logger = WandbLinkLogger("eval_run", args, "", logger)
 
         logger.info(
-            f"---------get final sNet-online performance on dataset {args.dataset_name}-------"
+            f"---------get final AdaTPNet-online performance on dataset {args.dataset_name}-------"
         )
 
-        val_losses, val_metrics = evaluate_model_link_prediction_snet(
+        val_losses, val_metrics = evaluate_model_link_prediction_adatpnet(
             dataset_name=args.dataset_name,
             model=model,
             memory_head=memory_head,
-            snet=snet,
+            selector=selector,
             dtype="val",
             eval_metric_name=eval_metric_name,
             neighbor_sampler=full_neighbor_sampler,
@@ -351,11 +351,11 @@ if __name__ == "__main__":
             loss_func=loss_func,
         )
 
-        test_losses, test_metrics = evaluate_model_link_prediction_snet(
+        test_losses, test_metrics = evaluate_model_link_prediction_adatpnet(
             dataset_name=args.dataset_name,
             model=model,
             memory_head=memory_head,
-            snet=snet,
+            selector=selector,
             dtype="test",
             eval_metric_name=eval_metric_name,
             neighbor_sampler=full_neighbor_sampler,
@@ -381,7 +381,7 @@ if __name__ == "__main__":
         test_metric_all_runs.append(test_metric_dict)
 
     if args.num_runs > 1:
-        logger.info(f"-----------sNet-online metrics over {args.num_runs} runs-----------")
+        logger.info(f"-----------AdaTPNet-online metrics over {args.num_runs} runs-----------")
         wandb_logger = WandbLinkLogger("eval_summary", args, "", logger)
         wandb_logger.log_final(
             raw_val_metrics=val_metric_all_runs,

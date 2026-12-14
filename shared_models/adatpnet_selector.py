@@ -4,7 +4,7 @@ import torch.nn as nn
 from shared_models.modules import get_mlp
 
 
-class supvd_sNet(nn.Module):
+class AdaTPNetSelector(nn.Module):
     def __init__(self, hidden_dim, num_layer, not_set_embedding=False):
         super().__init__()
         self.not_set_embedding = not_set_embedding

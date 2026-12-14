@@ -1,8 +1,6 @@
-# AdaTPNet: Adaptive Temporal Walk Matrix Projection for Efficient Link Prediction
+# Temporal Walk Matrix Projection with Adaptive Inference for Efficient Temporal Link Prediction (AdaTPNet)
 
 Official implementation of **AdaTPNet**, extending **TPNet** (NeurIPS 2024) with adaptive inference on large candidate sets for temporal link prediction.
-
-> **Terminology note:** In the codebase, `sNet` denotes the set-aware neural selector of AdaTPNet, and `memory` / `embedding` denote the edge-memory and edge-embedding prediction branches of TPNet.
 
 ## Overview
 
@@ -41,7 +39,6 @@ snapshot_download(
 )
 ```
 
-
 ## Reproducing the Results
 
 ### Stage 1: Backbone, Memory Head, and Logit Extraction (optional if using precomputed logits)
@@ -57,27 +54,27 @@ bash recipes/train_memory_head/TPNet.sh
 bash recipes/extract_data/TPNet.sh
 ```
 
-### Stage 2: Selector Training and Analyses
+### Stage 2: AdaTPNet Selector Training and Analyses
 
 ```bash
 # 4. Main AdaTPNet results (soft constraint, mu = 3)
-bash recipes/train_sNet/TPNet_soft_mu3.sh
+bash recipes/train_AdaTPNet/TPNet_soft_mu3.sh
 # (Optional helper for tgbl-comment threshold/zero-lambda caching, one process per seed)
-bash recipes/train_sNet/TPNet_merged_thr_comment.sh
+bash recipes/train_AdaTPNet/TPNet_merged_thr_comment.sh
 
 # 5. Ablation study (w/o. condition, w/o. log, w/o. rank loss)
-bash recipes/train_sNet/TPNet_ablation_soft_mu3.sh
+bash recipes/train_AdaTPNet/TPNet_ablation_soft_mu3.sh
 
 # 6. Checkpoint-selection stability (Hard vs. soft constraint across mu)
-bash recipes/train_sNet/TPNet_replay_epochs.sh
-# Then run the scripts.soft_constraint_selection commands in recipes/eval_sNet/TPNet.sh
+bash recipes/train_AdaTPNet/TPNet_replay_epochs.sh
+# Then run the scripts.soft_constraint_selection commands in recipes/eval_AdaTPNet/TPNet.sh
 
 # 7. Memory head comparison on tgbl-wiki
-bash recipes/train_sNet/TPNet_wiki_memory_iclr.sh
-bash recipes/train_sNet/TPNet_wiki_memory_base_soft_mu3.sh
+bash recipes/train_AdaTPNet/TPNet_wiki_memory_iclr.sh
+bash recipes/train_AdaTPNet/TPNet_wiki_memory_base_soft_mu3.sh
 
 # 8. Hyperparameter sensitivity to lambda_0 and k on tgbl-wiki
-bash recipes/train_sNet/TPNet_sensitivity_soft_mu3.sh tgbl-wiki 0
+bash recipes/train_AdaTPNet/TPNet_sensitivity_soft_mu3.sh tgbl-wiki 0
 
 # 9. Oracle refinement analysis (Section IV)
 bash recipes/analysis/TPNet_oracle.sh

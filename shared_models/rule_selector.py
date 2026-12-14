@@ -9,7 +9,7 @@ from shared_models.modules import get_mlp
 
 
 
-class rule_sNet(nn.Module):
+class RuleSelector(nn.Module):
     def __init__(self, edge_feature_dim: int,  threshold: float,load_memory_path:str,device:str):
         super().__init__()
         self.device = device

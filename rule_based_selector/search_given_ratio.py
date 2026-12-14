@@ -10,7 +10,7 @@ from shared_utils.utils import (
     convert_to_gpu,
     get_parameter_sizes,
 )
-from shared_models.rule_sNet import rule_sNet
+from shared_models.rule_selector import RuleSelector
 import torch.nn as nn
 import torch
 import json
@@ -54,7 +54,7 @@ def get_metric(logits, metric_name, evaluator):
 
 @torch.no_grad()
 def evaluate_on_large_dataset(
-    model: rule_sNet,
+    model: RuleSelector,
     args: argparse.Namespace,
     logger: logging.Logger,
     evaluator,
@@ -94,7 +94,7 @@ def evaluate_on_large_dataset(
 
 
 # NOTE: this should support loading the saved model
-def get_sNet_link_prediction_args(is_evaluation: bool = False):
+def get_AdaTPNet_link_prediction_args(is_evaluation: bool = False):
     """
     get the args for the link prediction task
     :param is_evaluation: boolean, whether in the evaluation process
@@ -122,9 +122,9 @@ def get_sNet_link_prediction_args(is_evaluation: bool = False):
     parser.add_argument(
         "--model_name",
         type=str,
-        default="supvd_sNet",
+        default="AdaTPNetSelector",
         help="name of the model, note that EdgeBank is only applicable for evaluation",
-        choices=["bandit_sNet", "rule_sNet", "supvd_sNet"],
+        choices=["RuleSelector", "AdaTPNetSelector"],
     )
     parser.add_argument("--gpu", type=int, default=0, help="number of gpu to use")
     parser.add_argument("--num_runs", type=int, default=3, help="number of runs")
@@ -184,7 +184,7 @@ if __name__ == "__main__":
     os.chdir('..')
     warnings.filterwarnings("ignore")
     # get arguments
-    args = get_sNet_link_prediction_args(is_evaluation=False)
+    args = get_AdaTPNet_link_prediction_args(is_evaluation=False)
     logger = get_logger(
         prefix=f"{args.load_model_name}_" + args.prefix,
         dataset_name=args.dataset_name,
@@ -217,8 +217,8 @@ if __name__ == "__main__":
             val_test_batch_size=args.val_batch_size,
             gpu=args.gpu,
         )
-        # Initialize the pure sNet model
-        model = rule_sNet(
+        # Initialize the pure AdaTPNet model
+        model = RuleSelector(
             edge_feature_dim=train_loader.memory_feature_dim,
             threshold=-1,
             device=args.device,

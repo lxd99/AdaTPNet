@@ -26,7 +26,7 @@ from shared_utils.utils import get_logger, set_random_seed, set_thread
 
 
 def load_args():
-    parser = argparse.ArgumentParser("Build TPNet dual-logit dataset for sNet")
+    parser = argparse.ArgumentParser("Build TPNet dual-logit dataset for AdaTPNet")
     parser.add_argument("--prefix", type=str, default="std")
     parser.add_argument(
         "--dataset_name",

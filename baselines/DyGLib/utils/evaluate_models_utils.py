@@ -205,7 +205,7 @@ def evaluate_model_link_prediction(dataset_name:str,model_name: str, model: nn.M
     return evaluate_losses, evaluate_metrics
 
 
-def evaluate_sNet_link_prediction(model: nn.Module, dtype: str, eval_metric_name: str,
+def evaluate_AdaTPNet_link_prediction(model: nn.Module, dtype: str, eval_metric_name: str,
                                   neighbor_sampler: NeighborSampler, evaluate_idx_data_loader: DataLoader,
                                   evaluate_neg_edge_sampler: NegativeEdgeSampler, evaluate_data: Data,
                                   evaluator: Evaluator, get_eval_loss: Callable, logger: logging.Logger = None):
