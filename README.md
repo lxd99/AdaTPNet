@@ -2,16 +2,6 @@
 
 Official implementation of **AdaTPNet**, extending **TPNet** (NeurIPS 2024) with adaptive inference on large candidate sets for temporal link prediction.
 
-## Overview
-
-TPNet maintains time-decayed temporal walk matrices implicitly via random feature propagation, eliminating expensive per-query relative encoding extraction. On large-scale benchmarks such as TGB (20–999 negative candidates per query), however, refining edge memories into edge embeddings still accounts for over 90% of inference time.
-
-**AdaTPNet** introduces:
-1. A lightweight **memory head** (`g_1`) scoring candidates directly from edge memories.
-2. A **set-aware selector** (`\pi`) that compares memory scores within each query set to decide which candidates actually require embedding refinement.
-3. A **relaxed ranking loss** with logarithmic surrogate and **target-driven dynamic weight adjustment**, paired with a **soft-constraint checkpoint selection** rule (`\mu = 3`) for stable deployment.
-
-On four TGB datasets (`tgbl-wiki`, `tgbl-coin`, `tgbl-comment`, `tgbl-flight`), AdaTPNet retains **99.37%** of TPNet's MRR on average while achieving an average **4.51×** test-split inference speedup (up to **8.45×** on `tgbl-wiki`).
 
 ## Environment Setup
 
